@@ -14,12 +14,9 @@ int main(int argc, char* argv[]) {
     SDL_Init(SDL_INIT_VIDEO);              // SDL3初期化する
 
     // Create an application window with the following settings:
-    window = SDL_CreateWindow(
-        "An SDL3 window",                  // ウィンドウのタイトル
-        SCREEN_WIDTH,                               // 幅のピクセル数
-        SCREEN_HEIGHT,                               // 高さのピクセル数
-        SDL_WINDOW_OPENGL                  // フラグ
-    );
+    window = SDL_CreateWindow("An SDL3 window", SCREEN_WIDTH, SCREEN_HEIGHT, SDL_WINDOW_OPENGL);
+    SDL_GL_CreateContext(window);//OpenGLのコンテキストの作成
+
 
     // ウィンドウの生成に成功したかチェックする
     if (window == NULL) {
@@ -37,6 +34,15 @@ int main(int argc, char* argv[]) {
             }
         }
         
+        //
+        if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)){
+            std::cerr << "Can't initialize OpenGL" << std::endl;
+            return 1;
+        }
+
+        glClearColor(1.0f,1.0f,1.0f,1.0f);
+
+
     }
 
     // ウィンドウを閉じて破棄する
