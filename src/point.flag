@@ -1,0 +1,7 @@
+#version 150 core
+
+out vec4 fragment; //フレームバッファのカラーバッファに格納(GPU上のメモリ)
+
+void main(){
+    flagment = vec4(1.0, 0.0, 0.0, 1.0);
+}
