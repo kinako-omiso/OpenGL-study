@@ -2,9 +2,61 @@
 #include <SDL3/SDL_main.h>
 #include "SDL_all.h"
 
+#include <vector>
+#include <GL/grew.h>
 
-#include <SDL3/SDL.h>
-#include <SDL3/SDL_main.h>
+//シェーダーオブジェクトのコンパイル結果を表示
+//shader:シェーダーオブジェクト名
+//str: コンパイルエラーが発生した場所を示す文字列
+GLboolean printShaderInfoLog(GLuint shader, const char *str){
+    GLint status;
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &status);
+    if(status == GL_FALSE){
+        std::cerr << "Compile Error in" << str << std::endl;
+    }
+
+    //シェーダーのコンパイル時のログの長さを取得する
+    GLsizei bufSize;
+    glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &bufSize);
+
+    if(bufSize > 1){
+        //シェーダーコンパイル時のログの内容を確認する
+        std::vector<GLchar> infoLog(bufSize);
+        GLsizei length;
+        glGetShaderInfoLog(shader,bufSize,%length,&infoLog[0]);
+        std::cerr << &infoLog[0] << std::endl;
+    }
+
+    return static_cast<GLboolean>(status);
+}
+
+//p78
+GLboolean printProgramInfoLog(GLuint program){
+    //リンク結果を取得する
+    GLint status;
+    glGetProgramiv(program,GL_LINK_STATUS, &status);
+    if (status == GL_FALSE){
+        std::cerr << "Link Error." << std::endl;
+    }
+
+    //シェーダーのリンク時の長さを取得する
+    GLsizei bufSize;
+    glGetProgramiv(program, GL_INFO_LOG_LENGTH, &bufSize);
+
+    if(bufSize > 1){
+        //シェーダーリンク時のログの内容を取得する
+        std::vector<GLchar> infoLog(bufSize);
+        GLsizei length;
+        glGetProgramInfoLog(program, bufSize, &length, &infoLog[0]);
+        std::cerr << &infoLog[0]<< std::endl;
+    }
+
+    return static_cast<GLboolean>(status);
+
+}
+
+
+
 
 //プログラムオブジェクトを作成する
 // vsrc:バーテックスシェーダー(頂点シェーダー)のソースプログラムの文字列を格納
@@ -20,11 +72,14 @@ GLuint createProgram(const char *vsrc, const char *fsrc){
         glCompileShader(vodj);
 
         //バーテックスシェーダーのシェーダーオブジェクトを組み込む
-        glAttachShader(program,vodj);
-        glDeleteShader(vodj);
+        if (printShaderInfoLog(vobj, "vertex shader")){
+            glAttachShader(program,vodj);
+            glDeleteShader(vodj);
+        }
+        
     }
 
-    if(vsrc != NULL){
+    if(fsrc != NULL){
         //フラグメントシェーダーオブジェクトを作成する
         const GLuint fobj(glCreateShader(GL_FRAGMENT_SHADER));
         glShaderSource(fobj, 1, &fsrc, NULL);
@@ -43,6 +98,7 @@ GLuint createProgram(const char *vsrc, const char *fsrc){
     //作ったプログラムオブジェクトを返す
     return program;
 }
+
 
 
 
@@ -105,7 +161,7 @@ int main(int argc, char* argv[]) {
 
         //シェーダープログラムの使用開始
         //明日はここから
-        glUseProgram(program);        
+        glUseProgram(program); //プログラムオブジェクトを格納     
 
         
 
