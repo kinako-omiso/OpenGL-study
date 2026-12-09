@@ -65,6 +65,32 @@ int main(int argc, char* argv[]) {
         return 1;
     }
 
+    //GLADの初期化
+    if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)){
+        std::cerr << "Can't initialize OpenGL" << std::endl;
+        return 1;
+    }
+
+    //バーテックスシェーダーソースプログラム
+    static const GLchar vsrc[]= 
+    "#version 150 core\n"
+    "in vec4 position;\n" 
+    "void main(){\n"
+    "    gl_Position = position;\n"
+    "}\n";
+
+    //フラグメントシェーダーのソースプログラム
+    static const GLchar fsrc[] = 
+    "#version 150 core\n"
+    "out vec4 fragment;\n"
+    "void main(){\n"
+    "    flagment = vec4(1.0, 0.0, 0.0, 1.0);\n"
+    "}\n";
+
+    //プログラムオブジェクトを作成する
+    const GLuint program(createProgram(vsrc, fsrc));
+
+
     while (!done) {
         SDL_Event event;
 
@@ -73,17 +99,15 @@ int main(int argc, char* argv[]) {
                 done = true;
             }
         }
-        
-        //GLADの初期化
-        if (!gladLoadGLLoader((GLADloadproc)SDL_GL_GetProcAddress)){
-            std::cerr << "Can't initialize OpenGL" << std::endl;
-            return 1;
-        }
-
 
         //OpenGLここから
-        glClearColor(1.0f,1.0f,1.0f,1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
 
+        //シェーダープログラムの使用開始
+        //明日はここから
+        glUseProgram(program);        
+
+        
 
 
     }
