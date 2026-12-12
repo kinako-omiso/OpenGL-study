@@ -4,7 +4,7 @@
 
 #include <fstream>
 #include <vector>
-#include <GL/grew.h>
+
 
 //シェーダーオブジェクトのコンパイル結果を表示
 //shader:シェーダーオブジェクト名
@@ -24,7 +24,7 @@ GLboolean printShaderInfoLog(GLuint shader, const char *str){
         //シェーダーコンパイル時のログの内容を確認する
         std::vector<GLchar> infoLog(bufSize);
         GLsizei length;
-        glGetShaderInfoLog(shader,bufSize,%length,&infoLog[0]);
+        glGetShaderInfoLog(shader,bufSize,&length,&infoLog[0]);
         std::cerr << &infoLog[0] << std::endl;
     }
 
@@ -73,7 +73,7 @@ GLuint createProgram(const char *vsrc, const char *fsrc){
         glCompileShader(vodj);
 
         //バーテックスシェーダーのシェーダーオブジェクトを組み込む
-        if (printShaderInfoLog(vobj, "vertex shader")){
+        if (printShaderInfoLog(vodj, "vertex shader")){
             glAttachShader(program,vodj);
             glDeleteShader(vodj);
         }
@@ -136,7 +136,7 @@ GLchar readShaderSource(const char *name,std::vector<GLchar> &buffer){
     if(file.fail()){
         //うまく読み取れなかった
         std::cerr << "Error: Could not read souce file:" << name << std::endl;
-        file.close;
+        file.close();
         return false;
     }
 
@@ -194,7 +194,7 @@ int main(int argc, char* argv[]) {
 
 
     //プログラムオブジェクトを作成する
-    const GLuint program(loadProgram("point.vert", "point.frag"));
+    const GLuint program(loadProgram("src/point.vert", "src/point.frag"));
 
 
     while (!done) {
