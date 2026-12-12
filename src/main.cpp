@@ -2,6 +2,7 @@
 #include <SDL3/SDL_main.h>
 #include "SDL_all.h"
 
+#include <fstream>
 #include <vector>
 #include <GL/grew.h>
 
@@ -86,9 +87,10 @@ GLuint createProgram(const char *vsrc, const char *fsrc){
         glCompileShader(fobj);
 
         //フラグメントシェーダーのシェーダーオブジェクトを組み込む
-        glAttachShader(program,fobj);
-        glDeleteShader(fobj);
-    }
+        if (printShaderInfoLog(fobj, "fragment shader"))
+            glAttachShader(program,fobj);
+            glDeleteShader(fobj);
+        }
     
     //プログラムオブジェクトをリンクする
     glBindAttribLocation(program, 0, "position");
@@ -96,7 +98,12 @@ GLuint createProgram(const char *vsrc, const char *fsrc){
     glLinkProgram(program);
 
     //作ったプログラムオブジェクトを返す
-    return program;
+    if (printProgramInfoLog(program)){
+        return program;
+    }
+    // プログラム・オブジェクトが作成できなければ0を返す
+    glDeleteProgram(program);
+    return 0;
 }
 
 
@@ -160,7 +167,6 @@ int main(int argc, char* argv[]) {
         glClear(GL_COLOR_BUFFER_BIT);
 
         //シェーダープログラムの使用開始
-        //明日はここから
         glUseProgram(program); //プログラムオブジェクトを格納     
 
         
