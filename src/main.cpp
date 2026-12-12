@@ -109,7 +109,7 @@ GLuint createProgram(const char *vsrc, const char *fsrc){
 // シェーダのソースファイルを読み込んだメモリを返す
 // name:シェーダのソースファイル名
 // buffer:読み込んだソースファイルのテキスト
-GLchar *readShaderSource(const char *name,std::vector<GLchar> &buffer){
+GLchar readShaderSource(const char *name,std::vector<GLchar> &buffer){
     // ファイル名NULL
     if (name == NULL) return false;
     
@@ -126,11 +126,11 @@ GLchar *readShaderSource(const char *name,std::vector<GLchar> &buffer){
     GLsizei length = static_cast<GLsizei>(file.tellg());
 
     //ファイルサイズのメモリを確保
-    buffer.resize(length + 1);
+    buffer.resize(length + 1); //終端文字を入れるための長さ+1
 
     //ファイルを先頭から読み込む
     file.seekg(0L, std::ios::beg);//読み込み位置を先頭に移動
-    file.read(buffer.data(), length);//このbuffer.data()はなに？lengthは文字のバイト数のはず
+    file.read(buffer.data(), length);//
     buffer[length] = '\0'; //最後に終端文字を代入？
 
     if(file.fail()){
@@ -141,11 +141,30 @@ GLchar *readShaderSource(const char *name,std::vector<GLchar> &buffer){
     }
 
     //読み込み成功
-    file.close;
+    file.close();
     return true;    
 }
 
+//シェーダのソースファイルを読み込んでプログラムオブジェクトを作成する
+// vert: バーテックスシェーダーのソースファイル名
+// frag: フラグメントシェーダーのソースファイル名
+GLuint loadProgram(const char *vert, const char *frag){
+    //シェーダーのソースファイルを読み込む
+    std::vector<GLchar> vsrc;
+    const bool vstat(readShaderSource(vert, vsrc)); // vstat = (readShaderSource(vert, vsrc)); と同じ意味
+    std::vector<GLchar> fsrc;
+    const bool fstat(readShaderSource(frag, fsrc));
 
+    //プログラムオブジェクトを作る
+    return vstat && fstat ? createProgram(vsrc.data(), fsrc.data()):0;//下記と同じ意味.三項演算子はif文の条件(T/F)?trueの時の返り値:falseの時の返り値
+    /*if (vstat && fstat) {
+        // 両方とも読み込み成功したときだけプログラムオブジェクトを作る
+        return createProgram(vsrc.data(), fsrc.data());
+    } else {
+        // どっちか片方でも読み込み失敗してたら 0（失敗の印）を返す
+        return 0;
+    }*/
+}
 
 
 int main(int argc, char* argv[]) {
