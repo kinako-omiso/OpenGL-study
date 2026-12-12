@@ -106,6 +106,15 @@ GLuint createProgram(const char *vsrc, const char *fsrc){
     return 0;
 }
 
+// シェーダのソースファイルを読み込んだメモリを返す
+// name:シェーダのソースファイル名
+// buffer:読み込んだソースファイルのテキスト
+GLchar *readShaderSource(const char *name,std::vector<GLchar> &buffer){
+    // ファイル名NULL
+    if (name == NULL) return false;
+    
+}
+
 
 
 
