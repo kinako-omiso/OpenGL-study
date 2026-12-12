@@ -113,6 +113,36 @@ GLchar *readShaderSource(const char *name,std::vector<GLchar> &buffer){
     // ファイル名NULL
     if (name == NULL) return false;
     
+    //ソースファイルを開く
+    std::ifstream file(name, std::ios::binary);// std::ios::binary はフラグの一つ。ファイルをバイト列のまま、変換なしで開く。\nなどを改行として認識しない感じ。
+    if (file.fail()){
+        //開けなかった
+        std::cerr << "Error: Can't open source file" << name << std::endl;
+        return false;
+    }
+
+    //ファイルの末尾に移動し現在位置=ファイルサイズを得る
+    file.seekg(0L,std::ios::end);//seekgは読み込み位置を移動する関数、std::ios::endがフラグ、ファイルの末尾。0Lはそのフラグから何バイトずらすかという話。
+    GLsizei length = static_cast<GLsizei>(file.tellg());
+
+    //ファイルサイズのメモリを確保
+    buffer.resize(length + 1);
+
+    //ファイルを先頭から読み込む
+    file.seekg(0L, std::ios::beg);//読み込み位置を先頭に移動
+    file.read(buffer.data(), length);//このbuffer.data()はなに？lengthは文字のバイト数のはず
+    buffer[length] = '\0'; //最後に終端文字を代入？
+
+    if(file.fail()){
+        //うまく読み取れなかった
+        std::cerr << "Error: Could not read souce file:" << name << std::endl;
+        file.close;
+        return false;
+    }
+
+    //読み込み成功
+    file.close;
+    return true;    
 }
 
 
