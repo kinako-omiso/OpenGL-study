@@ -196,7 +196,7 @@ int main(int argc, char* argv[]) {
     //プログラムオブジェクトを作成する
     const GLuint program(loadProgram("src/point.vert", "src/point.frag"));
 
-
+    
     while (!done) {
         SDL_Event event;
 
@@ -207,14 +207,15 @@ int main(int argc, char* argv[]) {
         }
 
         //OpenGLここから
-        glClear(GL_COLOR_BUFFER_BIT);
+        glClearColor(0.2f, 0.5f, 0.8f, 1.0f); //色を決める関数
+        glClear(GL_COLOR_BUFFER_BIT); //塗りつぶす関数
 
         //シェーダープログラムの使用開始
         glUseProgram(program); //プログラムオブジェクトを格納     
 
         
 
-
+        SDL_GL_SwapWindow(window);
     }
 
     // ウィンドウを閉じて破棄する
